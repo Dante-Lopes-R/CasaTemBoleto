@@ -1,0 +1,12 @@
+🏠 CasaTemBoleto
+
+Chega de fazer conta na calculadora. 😉
+
+✅ Cadastre as despesas da casa.
+✅ O sistema calcula automaticamente quanto cada pessoa deve pagar.
+✅ Clique em **Gerar PDF**.
+✅ Envie o arquivo no grupo da família.
+
+📄 Simples, rápido e organizado.
+
+Link do site:

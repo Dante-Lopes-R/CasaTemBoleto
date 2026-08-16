@@ -1,0 +1,729 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+
+<head>
+    <meta charset="UTF-8">
+
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>CasaTemBoleto</title>
+
+    <link rel="stylesheet" href="style.css">
+
+
+    <!-- ==================================================
+         CONFIGURAÇÃO DE IMPRESSÃO PDF
+         ================================================== -->
+
+    <style>
+
+        /*
+         * Durante a impressão, todos os elementos da página
+         * ficam ocultos, exceto o conteúdo destinado à impressão.
+         */
+
+        @media print {
+
+            body * {
+                visibility: hidden;
+            }
+
+            #impressao,
+            #impressao * {
+                visibility: visible;
+            }
+
+            /*
+             * Posiciona o conteúdo de impressão no início
+             * da página e utiliza toda a largura disponível.
+             */
+
+            #impressao {
+                position: absolute;
+                left: 0;
+                top: 0;
+                width: 100%;
+            }
+
+        }
+
+    </style>
+
+</head>
+
+
+<body>
+
+
+    <!-- ==================================================
+         CONTAINER PRINCIPAL
+         ================================================== -->
+
+    <div class="container">
+
+
+        <!-- ==================================================
+             CADASTRO DE DESPESAS
+             ================================================== -->
+
+        <div id="cadastro">
+
+            <hr>
+
+            <h2>Adicionar uma conta</h2>
+
+
+            <!-- Nome da conta -->
+
+            <label>Nome da conta</label>
+
+            <input
+                id="nome"
+                type="text"
+            >
+
+
+            <!-- Data da despesa -->
+
+            <label>De quando foi?</label>
+
+            <input
+                id="data"
+                type="text"
+                maxlength="10"
+                placeholder="dd/mm/aaaa"
+            >
+
+
+            <!-- Data de vencimento -->
+
+            <label>Quando vence? (se tiver)</label>
+
+            <input
+                id="vencimento"
+                type="text"
+                maxlength="10"
+                placeholder="dd/mm/aaaa"
+            >
+
+
+            <!-- Valor da despesa -->
+
+            <label>Quanto foi?</label>
+
+            <input
+                id="valor"
+                type="text"
+                placeholder="0,00"
+            >
+
+
+            <!-- Observação da despesa -->
+
+            <label>Alguma observação?</label>
+
+            <textarea
+                id="observacao"
+                rows="4"
+            ></textarea>
+
+
+            <br>
+            <br>
+
+
+            <!-- Ações do cadastro -->
+
+            <button id="salvar">
+                Salvar conta
+            </button>
+
+            <button id="limpar">
+                Limpar campos
+            </button>
+
+        </div>
+
+
+        <!-- ==================================================
+             ÁREA DESTINADA À IMPRESSÃO
+             ================================================== -->
+
+        <div id="impressao">
+
+            <hr>
+
+            <h2>Despesas</h2>
+
+
+            <!--
+                As despesas cadastradas pelo usuário
+                são inseridas dinamicamente pelo JavaScript.
+            -->
+
+            <div id="despesas"></div>
+
+
+            <!-- Total das despesas -->
+
+            <h1 id="total">
+                Total: R$ 0,00
+            </h1>
+
+
+            <hr>
+
+
+            <!-- ==================================================
+                 RATEIO
+                 ================================================== -->
+
+            <h2>Rateio</h2>
+
+            <ul id="rateio">
+
+                <li>
+                    Pagante 1 ............. R$ 0,00
+                </li>
+
+                <li>
+                    Pagante 2 ............. R$ 0,00
+                </li>
+
+                <li>
+                    Pagante 3 ............. R$ 0,00
+                </li>
+
+                <li>
+                    Pagante 4 ............. R$ 0,00
+                </li>
+
+            </ul>
+
+
+            <hr>
+
+
+            <!-- ==================================================
+                 CHAVE PIX
+                 ================================================== -->
+
+            <h2>PIX DA CASA</h2>
+
+            <label>Chave PIX</label>
+
+            <input
+                id="pix"
+                type="text"
+                value="CHAVE PIX"
+                readonly
+            >
+
+            <button id="copiarPix">
+                Copiar chave
+            </button>
+
+
+            <hr>
+
+        </div>
+
+
+        <!-- ==================================================
+             GERAÇÃO DO PDF
+             ================================================== -->
+
+        <button id="pdf">
+            Baixar como PDF
+        </button>
+
+    </div>
+
+
+    <!-- ==================================================
+         JAVASCRIPT
+         ================================================== -->
+
+    <script>
+
+
+        // ==================================================
+        // REFERÊNCIAS DOS ELEMENTOS HTML
+        // ==================================================
+
+        /*
+         * Os elementos utilizados pelo JavaScript são
+         * armazenados em constantes para facilitar seu acesso
+         * durante a execução do programa.
+         */
+
+
+        // Campos do cadastro
+
+        const nome = document.getElementById("nome");
+
+        const data = document.getElementById("data");
+
+        const vencimento = document.getElementById("vencimento");
+
+        const valor = document.getElementById("valor");
+
+        const observacao = document.getElementById("observacao");
+
+
+        // Botões do cadastro
+
+        const salvar = document.getElementById("salvar");
+
+        const limpar = document.getElementById("limpar");
+
+
+        // Elementos de apresentação
+
+        const lista = document.getElementById("despesas");
+
+        const totalTexto = document.getElementById("total");
+
+        const rateio = document.getElementById("rateio");
+
+
+        // Elementos relacionados ao PIX
+
+        const pix = document.getElementById("pix");
+
+        const copiarPix = document.getElementById("copiarPix");
+
+
+        // Botão de geração do PDF
+
+        const pdf = document.getElementById("pdf");
+
+
+        // ==================================================
+        // DADOS DO SISTEMA
+        // ==================================================
+
+        /*
+         * Lista dos integrantes que participam do rateio.
+         *
+         * A quantidade de integrantes é utilizada para
+         * calcular o valor individual de cada pessoa.
+         */
+
+        const pessoas = [
+            "Pagante 1",
+            "Pagante 2",
+            "Pagante 3",
+            "Pagante 4"
+        ];
+
+
+        /*
+         * Armazena o valor acumulado das despesas cadastradas.
+         */
+
+        let total = 0;
+
+
+        // ==================================================
+        // MÁSCARA DE DATA
+        // ==================================================
+
+        /*
+         * Formata a entrada da data para o padrão:
+         *
+         * dd/mm/aaaa
+         *
+         * Os caracteres que não forem números são removidos.
+         */
+
+        function mascaraData(input) {
+
+            input.addEventListener("input", () => {
+
+                let v = input.value.replace(/\D/g, "");
+
+
+                // Limita a entrada a 8 números.
+
+                if (v.length > 8) {
+
+                    v = v.slice(0, 8);
+
+                }
+
+
+                /*
+                 * Adiciona a primeira barra depois do dia
+                 * e a segunda depois do mês.
+                 */
+
+                if (v.length > 4) {
+
+                    v = v.replace(
+                        /(\d{2})(\d{2})(\d+)/,
+                        "$1/$2/$3"
+                    );
+
+                } else if (v.length > 2) {
+
+                    v = v.replace(
+                        /(\d{2})(\d+)/,
+                        "$1/$2"
+                    );
+
+                }
+
+
+                input.value = v;
+
+            });
+
+        }
+
+
+        // Aplica a máscara aos campos de data.
+
+        mascaraData(data);
+
+        mascaraData(vencimento);
+
+
+        // ==================================================
+        // MÁSCARA DE DINHEIRO
+        // ==================================================
+
+        /*
+         * Formata o valor digitado para o padrão monetário
+         * utilizado no Brasil.
+         *
+         * Exemplo:
+         *
+         * Entrada: 1000
+         * Resultado: 10,00
+         *
+         * Os valores são tratados em centavos durante
+         * a digitação.
+         */
+
+        valor.addEventListener("input", () => {
+
+            let v = valor.value.replace(/\D/g, "");
+
+
+            // Converte os números digitados para duas casas decimais.
+
+            v = (Number(v) / 100).toFixed(2) + "";
+
+
+            // Substitui o ponto decimal pela vírgula.
+
+            v = v.replace(".", ",");
+
+
+            // Adiciona o separador de milhares.
+
+            v = v.replace(
+                /\B(?=(\d{3})+(?!\d))/g,
+                "."
+            );
+
+
+            valor.value = v;
+
+        });
+
+
+        // ==================================================
+        // CADASTRO DE DESPESAS
+        // ==================================================
+
+        /*
+         * Executado quando o usuário clica em
+         * "Salvar conta".
+         */
+
+        salvar.addEventListener("click", () => {
+
+
+            // ----------------------------------------------
+            // VALIDAÇÃO DOS CAMPOS OBRIGATÓRIOS
+            // ----------------------------------------------
+
+            /*
+             * Nome e valor são obrigatórios para que
+             * uma despesa possa ser cadastrada.
+             */
+
+            if (nome.value == "" || valor.value == "") {
+
+                alert("Preencha nome e valor.");
+
+                return;
+
+            }
+
+
+            // ----------------------------------------------
+            // CONVERSÃO DO VALOR
+            // ----------------------------------------------
+
+            /*
+             * O valor está sendo exibido no formato brasileiro.
+             *
+             * Exemplo:
+             *
+             * 1.130,00
+             *
+             * precisa ser convertido para:
+             *
+             * 1130.00
+             *
+             * antes de ser utilizado nos cálculos.
+             */
+
+            const preco = Number(
+                valor.value
+                    .replace(/\./g, "")
+                    .replace(",", ".")
+            );
+
+
+            // Adiciona a nova despesa ao total.
+
+            total += preco;
+
+
+            // Atualiza o total e o rateio.
+
+            atualizarTotal();
+
+
+            // ----------------------------------------------
+            // CRIAÇÃO VISUAL DA DESPESA
+            // ----------------------------------------------
+
+            /*
+             * Cada despesa é criada como um elemento <details>.
+             *
+             * Isso permite que os detalhes da conta possam
+             * ser expandidos ou recolhidos pelo usuário.
+             */
+
+            const details = document.createElement("details");
+
+
+            details.innerHTML = `
+
+                <summary>
+                    ${nome.value} ............ R$ ${preco.toLocaleString(
+                        "pt-BR",
+                        {
+                            minimumFractionDigits: 2
+                        }
+                    )}
+                </summary>
+
+                <p>
+                    <b>De quando foi:</b>
+                    ${data.value || "-"}
+                </p>
+
+                <p>
+                    <b>Vencimento:</b>
+                    ${vencimento.value || "-"}
+                </p>
+
+                <p>
+                    <b>Observação:</b>
+                </p>
+
+                <p>
+                    ${observacao.value || "-"}
+                </p>
+
+            `;
+
+
+            // Adiciona a nova despesa à lista.
+
+            lista.appendChild(details);
+
+
+            // Limpa os campos após o cadastro.
+
+            limparCampos();
+
+        });
+
+
+        // ==================================================
+        // CÁLCULO DO TOTAL E RATEIO
+        // ==================================================
+
+        /*
+         * Atualiza:
+         *
+         * 1. O valor total das despesas.
+         * 2. O valor individual de cada integrante.
+         */
+
+        function atualizarTotal() {
+
+
+            // ----------------------------------------------
+            // ATUALIZAÇÃO DO TOTAL
+            // ----------------------------------------------
+
+            totalTexto.innerHTML =
+                `Total: R$ ${total.toLocaleString(
+                    "pt-BR",
+                    {
+                        minimumFractionDigits: 2
+                    }
+                )}`;
+
+
+            // ----------------------------------------------
+            // CÁLCULO DO VALOR INDIVIDUAL
+            // ----------------------------------------------
+
+            /*
+             * O total é dividido igualmente pela quantidade
+             * de integrantes cadastrados na lista "pessoas".
+             */
+
+            const cadaUm = total / pessoas.length;
+
+
+            // Remove o rateio apresentado anteriormente.
+
+            rateio.innerHTML = "";
+
+
+            // ----------------------------------------------
+            // CRIAÇÃO DO RATEIO
+            // ----------------------------------------------
+
+            /*
+             * Percorre cada integrante e cria um <li>
+             * contendo seu nome e o valor correspondente.
+             */
+
+            pessoas.forEach(p => {
+
+                const li = document.createElement("li");
+
+
+                li.textContent =
+                    `${p} ............. R$ ${cadaUm.toLocaleString(
+                        "pt-BR",
+                        {
+                            minimumFractionDigits: 2
+                        }
+                    )}`;
+
+
+                rateio.appendChild(li);
+
+            });
+
+        }
+
+
+        // ==================================================
+        // LIMPEZA DOS CAMPOS
+        // ==================================================
+
+        /*
+         * Retorna todos os campos do formulário para
+         * seus valores iniciais vazios.
+         */
+
+        function limparCampos() {
+
+            nome.value = "";
+
+            data.value = "";
+
+            vencimento.value = "";
+
+            valor.value = "";
+
+            observacao.value = "";
+
+        }
+
+
+        // Liga a função de limpeza ao botão.
+
+        limpar.addEventListener(
+            "click",
+            limparCampos
+        );
+
+
+        // ==================================================
+        // CÓPIA DA CHAVE PIX
+        // ==================================================
+
+        /*
+         * Copia a chave PIX para a área de transferência
+         * utilizando a API Clipboard do navegador.
+         */
+
+        copiarPix.addEventListener("click", () => {
+
+            navigator.clipboard.writeText(
+                pix.value
+            );
+
+
+            alert("Chave PIX copiada.");
+
+        });
+
+
+        // ==================================================
+        // IMPRESSÃO / GERAÇÃO DO PDF
+        // ==================================================
+
+        /*
+         * O projeto utiliza a função de impressão do navegador
+         * para permitir que o usuário salve o conteúdo como PDF.
+         */
+
+        pdf.addEventListener("click", () => {
+
+
+            /*
+             * Abre todos os elementos <details> antes da impressão
+             * para garantir que os detalhes das despesas apareçam
+             * no documento.
+             */
+
+            document
+                .querySelectorAll("details")
+                .forEach(d => {
+
+                    d.open = true;
+
+                });
+
+
+            /*
+             * Abre a janela de impressão do navegador.
+             *
+             * O usuário pode selecionar "Salvar como PDF".
+             */
+
+            window.print();
+
+        });
+
+
+    </script>
+
+</body>
+
+</html>

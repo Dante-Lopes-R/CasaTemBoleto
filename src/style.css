@@ -1,0 +1,236 @@
+/* ===========================
+   GERAL
+=========================== */
+
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+    font-family: Arial, Helvetica, sans-serif;
+}
+
+body{
+    background:#ececec;
+    color:#111;
+    padding:40px;
+}
+
+.container{
+    max-width:900px;
+    margin:auto;
+    background:white;
+    border:2px solid black;
+    padding:30px;
+}
+
+/* ===========================
+   TÍTULOS
+=========================== */
+
+h1{
+    text-align:center;
+    border:2px solid black;
+    padding:10px;
+    margin:25px 0;
+    background:#f5f5f5;
+}
+
+h2{
+    margin-top:25px;
+    margin-bottom:15px;
+    background:black;
+    color:white;
+    text-align:center;
+    padding:8px;
+    font-size:18px;
+    letter-spacing:1px;
+}
+
+/* ===========================
+   LINHAS
+=========================== */
+
+hr{
+    border:none;
+    border-top:2px solid black;
+    margin:30px 0;
+}
+
+/* ===========================
+   FORMULÁRIO
+=========================== */
+
+label,
+p,
+span{
+    display:block;
+    margin-top:12px;
+    margin-bottom:5px;
+    font-weight:bold;
+}
+
+input,
+textarea{
+
+    width:100%;
+    border:2px solid black;
+    padding:10px;
+    font-size:15px;
+    background:white;
+}
+
+textarea{
+    resize:vertical;
+}
+
+input:focus,
+textarea:focus{
+
+    outline:none;
+    border-color:#444;
+}
+
+/* ===========================
+   BOTÕES
+=========================== */
+
+button{
+
+    padding:10px 18px;
+    margin-top:18px;
+    margin-right:10px;
+
+    border:2px solid black;
+    background:white;
+
+    cursor:pointer;
+    font-weight:bold;
+
+    transition:.2s;
+}
+
+button:hover{
+
+    background:black;
+    color:white;
+}
+
+/* ===========================
+   DESPESAS
+=========================== */
+
+details{
+
+    border:2px solid black;
+    margin:15px 0;
+    background:#fafafa;
+}
+
+summary{
+
+    cursor:pointer;
+    list-style:none;
+
+    padding:12px;
+
+    font-weight:bold;
+
+    background:#efefef;
+}
+
+details[open] summary{
+
+    border-bottom:2px solid black;
+}
+
+details p{
+
+    padding:5px 15px;
+    font-weight:normal;
+}
+
+summary{
+
+    cursor:pointer;
+
+    padding:14px;
+
+    font-weight:bold;
+
+    background:#efefef;
+
+    user-select:none;
+}
+
+/* ===========================
+   RATEIO
+=========================== */
+
+ul{
+
+    list-style:none;
+}
+
+li{
+
+    border-bottom:1px solid #bbb;
+    padding:10px;
+    font-size:17px;
+}
+
+/* ===========================
+   PIX
+=========================== */
+
+input[readonly]{
+
+    background:#f7f7f7;
+    font-weight:bold;
+}
+
+/* ===========================
+   PDF
+=========================== */
+@media print{
+
+    body *{
+        visibility:hidden;
+    }
+
+    #impressao,
+    #impressao *{
+        visibility:visible;
+    }
+
+    #impressao{
+        position:absolute;
+        left:0;
+        top:0;
+        width:100%;
+    }
+
+
+    details{
+        display:block;
+    }
+
+    details p{
+        display:block;
+    }
+
+    summary{
+        display:block;
+    }
+
+}
+
+#pdf{
+
+    width:100%;
+
+    font-size:18px;
+
+    padding:15px;
+
+    margin-top:30px;
+}
