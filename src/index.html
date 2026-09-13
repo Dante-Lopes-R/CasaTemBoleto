@@ -3,25 +3,13 @@
 
 <head>
     <meta charset="UTF-8">
-
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
     <title>CasaTemBoleto</title>
 
     <link rel="stylesheet" href="style.css">
 
-
-    <!-- ==================================================
-         CONFIGURAÇÃO DE IMPRESSÃO PDF
-         ================================================== -->
-
     <style>
-
-        /*
-         * Durante a impressão, todos os elementos da página
-         * ficam ocultos, exceto o conteúdo destinado à impressão.
-         */
-
         @media print {
 
             body * {
@@ -33,11 +21,6 @@
                 visibility: visible;
             }
 
-            /*
-             * Posiciona o conteúdo de impressão no início
-             * da página e utiliza toda a largura disponível.
-             */
-
             #impressao {
                 position: absolute;
                 left: 0;
@@ -45,21 +28,57 @@
                 width: 100%;
             }
 
+            #acoes-participantes,
+            #copiarPix,
+            #pdf {
+                display: none;
+            }
+
+            details {
+                break-inside: avoid;
+            }
         }
-
     </style>
-
 </head>
 
 
 <body>
 
-
-    <!-- ==================================================
-         CONTAINER PRINCIPAL
-         ================================================== -->
-
     <div class="container">
+
+
+        <!-- ==================================================
+             DADOS DA CASA
+             ================================================== -->
+
+        <div id="dados-casa">
+
+            <hr>
+
+            <h2>Casa</h2>
+
+            <label for="casa">
+                Nome da casa
+            </label>
+
+            <input
+                id="casa"
+                type="text"
+                placeholder="Ex.: Casa Exemplo"
+            >
+
+
+            <label for="mes">
+                Mês de referência
+            </label>
+
+            <input
+                id="mes"
+                type="text"
+                placeholder="Ex.: Agosto de 2026"
+            >
+
+        </div>
 
 
         <!-- ==================================================
@@ -73,19 +92,20 @@
             <h2>Adicionar uma conta</h2>
 
 
-            <!-- Nome da conta -->
-
-            <label>Nome da conta</label>
+            <label for="nome">
+                Nome da conta
+            </label>
 
             <input
                 id="nome"
                 type="text"
+                placeholder="Ex.: Energia"
             >
 
 
-            <!-- Data da despesa -->
-
-            <label>De quando foi?</label>
+            <label for="data">
+                De quando foi?
+            </label>
 
             <input
                 id="data"
@@ -95,9 +115,9 @@
             >
 
 
-            <!-- Data de vencimento -->
-
-            <label>Quando vence? (se tiver)</label>
+            <label for="vencimento">
+                Quando vence? (se tiver)
+            </label>
 
             <input
                 id="vencimento"
@@ -107,9 +127,9 @@
             >
 
 
-            <!-- Valor da despesa -->
-
-            <label>Quanto foi?</label>
+            <label for="valor">
+                Quanto foi?
+            </label>
 
             <input
                 id="valor"
@@ -118,9 +138,9 @@
             >
 
 
-            <!-- Observação da despesa -->
-
-            <label>Alguma observação?</label>
+            <label for="observacao">
+                Alguma observação?
+            </label>
 
             <textarea
                 id="observacao"
@@ -131,8 +151,6 @@
             <br>
             <br>
 
-
-            <!-- Ações do cadastro -->
 
             <button id="salvar">
                 Salvar conta
@@ -146,25 +164,34 @@
 
 
         <!-- ==================================================
-             ÁREA DESTINADA À IMPRESSÃO
+             ÁREA DE IMPRESSÃO
              ================================================== -->
 
         <div id="impressao">
 
             <hr>
 
+            <h1 id="tituloCasa">
+                Casa
+            </h1>
+
+            <h2 id="tituloMes">
+                Contas
+            </h2>
+
+            <p id="dataGeracao">
+                Gerado em: -
+            </p>
+
+
+            <!-- ==================================================
+                 DESPESAS
+                 ================================================== -->
+
             <h2>Despesas</h2>
-
-
-            <!--
-                As despesas cadastradas pelo usuário
-                são inseridas dinamicamente pelo JavaScript.
-            -->
 
             <div id="despesas"></div>
 
-
-            <!-- Total das despesas -->
 
             <h1 id="total">
                 Total: R$ 0,00
@@ -175,48 +202,60 @@
 
 
             <!-- ==================================================
+                 PARTICIPANTES
+                 ================================================== -->
+
+            <h2>Participantes</h2>
+
+
+            <div id="acoes-participantes">
+
+                <input
+                    id="nome-participante"
+                    type="text"
+                    placeholder="Nome do participante"
+                >
+
+                <button id="cadastrar-participante">
+                    Adicionar participante
+                </button>
+
+                <button id="limpar-participantes">
+                    Limpar participantes
+                </button>
+
+            </div>
+
+
+            <ul id="participantes"></ul>
+
+
+            <!-- ==================================================
                  RATEIO
                  ================================================== -->
 
-            <h2>Rateio</h2>
+            <h2>Divisão de valores</h2>
 
-            <ul id="rateio">
-
-                <li>
-                    Pagante 1 ............. R$ 0,00
-                </li>
-
-                <li>
-                    Pagante 2 ............. R$ 0,00
-                </li>
-
-                <li>
-                    Pagante 3 ............. R$ 0,00
-                </li>
-
-                <li>
-                    Pagante 4 ............. R$ 0,00
-                </li>
-
-            </ul>
+            <ul id="rateio"></ul>
 
 
             <hr>
 
 
             <!-- ==================================================
-                 CHAVE PIX
+                 PIX
                  ================================================== -->
 
             <h2>PIX DA CASA</h2>
 
-            <label>Chave PIX</label>
+            <label for="pix">
+                Chave PIX
+            </label>
 
             <input
                 id="pix"
                 type="text"
-                value="CHAVE PIX"
-                readonly
+                placeholder="Digite a chave PIX"
             >
 
             <button id="copiarPix">
@@ -226,77 +265,28 @@
 
             <hr>
 
+
+            <p>
+                ⚠ Confira os dados antes de realizar o pagamento.
+            </p>
+
         </div>
 
 
         <!-- ==================================================
-             GERAÇÃO DO PDF
+             PDF
              ================================================== -->
 
         <button id="pdf">
             Baixar como PDF
         </button>
 
+        <p id="estado-pdf"></p>
+
     </div>
 
 
-    <!-- ==================================================
-         JAVASCRIPT
-         ================================================== -->
-
     <script>
-
-
-        // ==================================================
-        // REFERÊNCIAS DOS ELEMENTOS HTML
-        // ==================================================
-
-        /*
-         * Os elementos utilizados pelo JavaScript são
-         * armazenados em constantes para facilitar seu acesso
-         * durante a execução do programa.
-         */
-
-
-        // Campos do cadastro
-
-        const nome = document.getElementById("nome");
-
-        const data = document.getElementById("data");
-
-        const vencimento = document.getElementById("vencimento");
-
-        const valor = document.getElementById("valor");
-
-        const observacao = document.getElementById("observacao");
-
-
-        // Botões do cadastro
-
-        const salvar = document.getElementById("salvar");
-
-        const limpar = document.getElementById("limpar");
-
-
-        // Elementos de apresentação
-
-        const lista = document.getElementById("despesas");
-
-        const totalTexto = document.getElementById("total");
-
-        const rateio = document.getElementById("rateio");
-
-
-        // Elementos relacionados ao PIX
-
-        const pix = document.getElementById("pix");
-
-        const copiarPix = document.getElementById("copiarPix");
-
-
-        // Botão de geração do PDF
-
-        const pdf = document.getElementById("pdf");
 
 
         // ==================================================
@@ -304,59 +294,116 @@
         // ==================================================
 
         /*
-         * Lista dos integrantes que participam do rateio.
+         * Todas as despesas agora ficam armazenadas
+         * em uma estrutura de dados.
          *
-         * A quantidade de integrantes é utilizada para
-         * calcular o valor individual de cada pessoa.
+         * O DOM passa a ser apenas uma representação
+         * desses dados.
          */
 
-        const pessoas = [
-            "Pagante 1",
-            "Pagante 2",
-            "Pagante 3",
-            "Pagante 4"
-        ];
+        let despesas = [];
+
+        let participantes = [];
+
+        let indiceEdicao = null;
 
 
-        /*
-         * Armazena o valor acumulado das despesas cadastradas.
-         */
+        // ==================================================
+        // REFERÊNCIAS DOS ELEMENTOS
+        // ==================================================
 
-        let total = 0;
+        const casa = document.getElementById("casa");
+
+        const mes = document.getElementById("mes");
+
+        const nome = document.getElementById("nome");
+
+        const data = document.getElementById("data");
+
+        const vencimento =
+            document.getElementById("vencimento");
+
+        const valor = document.getElementById("valor");
+
+        const observacao =
+            document.getElementById("observacao");
+
+
+        const salvar =
+            document.getElementById("salvar");
+
+        const limpar =
+            document.getElementById("limpar");
+
+
+        const lista =
+            document.getElementById("despesas");
+
+        const totalTexto =
+            document.getElementById("total");
+
+
+        const nomeParticipante =
+            document.getElementById("nome-participante");
+
+        const cadastrarParticipante =
+            document.getElementById(
+                "cadastrar-participante"
+            );
+
+        const limparParticipantes =
+            document.getElementById(
+                "limpar-participantes"
+            );
+
+
+        const listaParticipantes =
+            document.getElementById("participantes");
+
+        const rateio =
+            document.getElementById("rateio");
+
+
+        const pix =
+            document.getElementById("pix");
+
+        const copiarPix =
+            document.getElementById("copiarPix");
+
+
+        const pdf =
+            document.getElementById("pdf");
+
+        const estadoPdf =
+            document.getElementById("estado-pdf");
+
+
+        const tituloCasa =
+            document.getElementById("tituloCasa");
+
+        const tituloMes =
+            document.getElementById("tituloMes");
+
+        const dataGeracao =
+            document.getElementById("dataGeracao");
 
 
         // ==================================================
         // MÁSCARA DE DATA
         // ==================================================
 
-        /*
-         * Formata a entrada da data para o padrão:
-         *
-         * dd/mm/aaaa
-         *
-         * Os caracteres que não forem números são removidos.
-         */
-
         function mascaraData(input) {
 
             input.addEventListener("input", () => {
 
-                let v = input.value.replace(/\D/g, "");
-
-
-                // Limita a entrada a 8 números.
+                let v =
+                    input.value.replace(/\D/g, "");
 
                 if (v.length > 8) {
 
                     v = v.slice(0, 8);
 
                 }
-
-
-                /*
-                 * Adiciona a primeira barra depois do dia
-                 * e a segunda depois do mês.
-                 */
 
                 if (v.length > 4) {
 
@@ -365,7 +412,9 @@
                         "$1/$2/$3"
                     );
 
-                } else if (v.length > 2) {
+                }
+
+                else if (v.length > 2) {
 
                     v = v.replace(
                         /(\d{2})(\d+)/,
@@ -374,15 +423,12 @@
 
                 }
 
-
                 input.value = v;
 
             });
 
         }
 
-
-        // Aplica a máscara aos campos de data.
 
         mascaraData(data);
 
@@ -393,41 +439,29 @@
         // MÁSCARA DE DINHEIRO
         // ==================================================
 
-        /*
-         * Formata o valor digitado para o padrão monetário
-         * utilizado no Brasil.
-         *
-         * Exemplo:
-         *
-         * Entrada: 1000
-         * Resultado: 10,00
-         *
-         * Os valores são tratados em centavos durante
-         * a digitação.
-         */
-
         valor.addEventListener("input", () => {
 
-            let v = valor.value.replace(/\D/g, "");
+            let v =
+                valor.value.replace(/\D/g, "");
 
+            if (v === "") {
 
-            // Converte os números digitados para duas casas decimais.
+                valor.value = "";
 
-            v = (Number(v) / 100).toFixed(2) + "";
+                return;
 
+            }
 
-            // Substitui o ponto decimal pela vírgula.
+            v =
+                (Number(v) / 100)
+                .toFixed(2)
+                .replace(".", ",");
 
-            v = v.replace(".", ",");
-
-
-            // Adiciona o separador de milhares.
-
-            v = v.replace(
-                /\B(?=(\d{3})+(?!\d))/g,
-                "."
-            );
-
+            v =
+                v.replace(
+                    /\B(?=(\d{3})+(?!\d))/g,
+                    "."
+                );
 
             valor.value = v;
 
@@ -435,210 +469,587 @@
 
 
         // ==================================================
-        // CADASTRO DE DESPESAS
+        // CONVERSÃO DE MOEDA
         // ==================================================
 
-        /*
-         * Executado quando o usuário clica em
-         * "Salvar conta".
-         */
+        function converterValor(valorTexto) {
+
+            return Number(
+                valorTexto
+                    .replace(/\./g, "")
+                    .replace(",", ".")
+            );
+
+        }
+
+
+        // ==================================================
+        // FORMATAÇÃO DE MOEDA
+        // ==================================================
+
+        function formatarMoeda(valor) {
+
+            return valor.toLocaleString(
+                "pt-BR",
+                {
+                    minimumFractionDigits: 2,
+                    maximumFractionDigits: 2
+                }
+            );
+
+        }
+
+
+        // ==================================================
+        // CADASTRO / EDIÇÃO DE DESPESA
+        // ==================================================
 
         salvar.addEventListener("click", () => {
 
+            if (
+                nome.value.trim() === "" ||
+                valor.value.trim() === ""
+            ) {
 
-            // ----------------------------------------------
-            // VALIDAÇÃO DOS CAMPOS OBRIGATÓRIOS
-            // ----------------------------------------------
-
-            /*
-             * Nome e valor são obrigatórios para que
-             * uma despesa possa ser cadastrada.
-             */
-
-            if (nome.value == "" || valor.value == "") {
-
-                alert("Preencha nome e valor.");
+                alert(
+                    "Preencha o nome e o valor da conta."
+                );
 
                 return;
 
             }
 
 
-            // ----------------------------------------------
-            // CONVERSÃO DO VALOR
-            // ----------------------------------------------
+            const despesa = {
 
-            /*
-             * O valor está sendo exibido no formato brasileiro.
-             *
-             * Exemplo:
-             *
-             * 1.130,00
-             *
-             * precisa ser convertido para:
-             *
-             * 1130.00
-             *
-             * antes de ser utilizado nos cálculos.
-             */
+                nome: nome.value.trim(),
 
-            const preco = Number(
-                valor.value
-                    .replace(/\./g, "")
-                    .replace(",", ".")
-            );
+                data: data.value,
 
+                vencimento: vencimento.value,
 
-            // Adiciona a nova despesa ao total.
+                valor: converterValor(valor.value),
 
-            total += preco;
+                observacao: observacao.value.trim()
 
-
-            // Atualiza o total e o rateio.
-
-            atualizarTotal();
+            };
 
 
             // ----------------------------------------------
-            // CRIAÇÃO VISUAL DA DESPESA
+            // EDIÇÃO
             // ----------------------------------------------
 
-            /*
-             * Cada despesa é criada como um elemento <details>.
-             *
-             * Isso permite que os detalhes da conta possam
-             * ser expandidos ou recolhidos pelo usuário.
-             */
+            if (indiceEdicao !== null) {
 
-            const details = document.createElement("details");
+                despesas[indiceEdicao] =
+                    despesa;
 
+                indiceEdicao = null;
 
-            details.innerHTML = `
+                salvar.textContent =
+                    "Salvar conta";
 
-                <summary>
-                    ${nome.value} ............ R$ ${preco.toLocaleString(
-                        "pt-BR",
-                        {
-                            minimumFractionDigits: 2
-                        }
-                    )}
-                </summary>
-
-                <p>
-                    <b>De quando foi:</b>
-                    ${data.value || "-"}
-                </p>
-
-                <p>
-                    <b>Vencimento:</b>
-                    ${vencimento.value || "-"}
-                </p>
-
-                <p>
-                    <b>Observação:</b>
-                </p>
-
-                <p>
-                    ${observacao.value || "-"}
-                </p>
-
-            `;
+            }
 
 
-            // Adiciona a nova despesa à lista.
+            // ----------------------------------------------
+            // NOVO CADASTRO
+            // ----------------------------------------------
 
-            lista.appendChild(details);
+            else {
 
+                despesas.push(despesa);
 
-            // Limpa os campos após o cadastro.
+            }
+
 
             limparCampos();
+
+            atualizarInterface();
 
         });
 
 
         // ==================================================
-        // CÁLCULO DO TOTAL E RATEIO
+        // RENDERIZAÇÃO DAS DESPESAS
         // ==================================================
 
-        /*
-         * Atualiza:
-         *
-         * 1. O valor total das despesas.
-         * 2. O valor individual de cada integrante.
-         */
+        function atualizarDespesas() {
 
-        function atualizarTotal() {
+            lista.innerHTML = "";
 
 
-            // ----------------------------------------------
-            // ATUALIZAÇÃO DO TOTAL
-            // ----------------------------------------------
+            despesas.forEach(
+                (despesa, indice) => {
 
-            totalTexto.innerHTML =
-                `Total: R$ ${total.toLocaleString(
-                    "pt-BR",
-                    {
-                        minimumFractionDigits: 2
-                    }
-                )}`;
+                    const details =
+                        document.createElement("details");
 
 
-            // ----------------------------------------------
-            // CÁLCULO DO VALOR INDIVIDUAL
-            // ----------------------------------------------
-
-            /*
-             * O total é dividido igualmente pela quantidade
-             * de integrantes cadastrados na lista "pessoas".
-             */
-
-            const cadaUm = total / pessoas.length;
+                    const summary =
+                        document.createElement("summary");
 
 
-            // Remove o rateio apresentado anteriormente.
-
-            rateio.innerHTML = "";
-
-
-            // ----------------------------------------------
-            // CRIAÇÃO DO RATEIO
-            // ----------------------------------------------
-
-            /*
-             * Percorre cada integrante e cria um <li>
-             * contendo seu nome e o valor correspondente.
-             */
-
-            pessoas.forEach(p => {
-
-                const li = document.createElement("li");
+                    summary.textContent =
+                        `${despesa.nome} ............ R$ ${formatarMoeda(
+                            despesa.valor
+                        )}`;
 
 
-                li.textContent =
-                    `${p} ............. R$ ${cadaUm.toLocaleString(
-                        "pt-BR",
-                        {
-                            minimumFractionDigits: 2
+                    details.appendChild(summary);
+
+
+                    const dataTexto =
+                        document.createElement("p");
+
+                    dataTexto.innerHTML =
+                        `<b>De quando foi:</b> ${
+                            despesa.data || "-"
+                        }`;
+
+
+                    const vencimentoTexto =
+                        document.createElement("p");
+
+                    vencimentoTexto.innerHTML =
+                        `<b>Vencimento:</b> ${
+                            despesa.vencimento || "-"
+                        }`;
+
+
+                    const observacaoTexto =
+                        document.createElement("p");
+
+                    observacaoTexto.innerHTML =
+                        `<b>Observação:</b> ${
+                            despesa.observacao || "-"
+                        }`;
+
+
+                    details.appendChild(
+                        dataTexto
+                    );
+
+                    details.appendChild(
+                        vencimentoTexto
+                    );
+
+                    details.appendChild(
+                        observacaoTexto
+                    );
+
+
+                    // --------------------------------------
+                    // BOTÃO EDITAR
+                    // --------------------------------------
+
+                    const editar =
+                        document.createElement("button");
+
+                    editar.textContent =
+                        "Editar";
+
+                    editar.addEventListener(
+                        "click",
+                        () => {
+
+                            carregarDespesaParaEdicao(
+                                indice
+                            );
+
                         }
-                    )}`;
+                    );
 
 
-                rateio.appendChild(li);
+                    // --------------------------------------
+                    // BOTÃO EXCLUIR
+                    // --------------------------------------
 
+                    const excluir =
+                        document.createElement("button");
+
+                    excluir.textContent =
+                        "Excluir";
+
+                    excluir.addEventListener(
+                        "click",
+                        () => {
+
+                            excluirDespesa(
+                                indice
+                            );
+
+                        }
+                    );
+
+
+                    details.appendChild(editar);
+
+                    details.appendChild(excluir);
+
+
+                    lista.appendChild(details);
+
+                }
+            );
+
+        }
+
+
+        // ==================================================
+        // CARREGAR DESPESA PARA EDIÇÃO
+        // ==================================================
+
+        function carregarDespesaParaEdicao(indice) {
+
+            const despesa =
+                despesas[indice];
+
+
+            nome.value =
+                despesa.nome;
+
+            data.value =
+                despesa.data;
+
+            vencimento.value =
+                despesa.vencimento;
+
+            valor.value =
+                formatarMoeda(despesa.valor);
+
+            observacao.value =
+                despesa.observacao;
+
+
+            indiceEdicao =
+                indice;
+
+
+            salvar.textContent =
+                "Atualizar conta";
+
+
+            window.scrollTo({
+                top: 0,
+                behavior: "smooth"
             });
 
         }
 
 
         // ==================================================
-        // LIMPEZA DOS CAMPOS
+        // EXCLUIR DESPESA
         // ==================================================
 
-        /*
-         * Retorna todos os campos do formulário para
-         * seus valores iniciais vazios.
-         */
+        function excluirDespesa(indice) {
+
+            const confirmar =
+                confirm(
+                    "Deseja excluir esta conta?"
+                );
+
+
+            if (!confirmar) {
+
+                return;
+
+            }
+
+
+            despesas.splice(
+                indice,
+                1
+            );
+
+
+            atualizarInterface();
+
+        }
+
+
+        // ==================================================
+        // TOTAL
+        // ==================================================
+
+        function calcularTotal() {
+
+            return despesas.reduce(
+                (total, despesa) => {
+
+                    return total + despesa.valor;
+
+                },
+                0
+            );
+
+        }
+
+
+        // ==================================================
+        // ATUALIZAR TOTAL
+        // ==================================================
+
+        function atualizarTotal() {
+
+            const total =
+                calcularTotal();
+
+
+            totalTexto.textContent =
+                `Total: R$ ${formatarMoeda(total)}`;
+
+        }
+
+
+        // ==================================================
+        // PARTICIPANTES
+        // ==================================================
+
+        cadastrarParticipante.addEventListener(
+            "click",
+            () => {
+
+                const nome =
+                    nomeParticipante.value.trim();
+
+
+                if (nome === "") {
+
+                    alert(
+                        "Digite o nome do participante."
+                    );
+
+                    return;
+
+                }
+
+
+                participantes.push(nome);
+
+
+                nomeParticipante.value = "";
+
+
+                atualizarParticipantes();
+
+                atualizarRateio();
+
+            }
+        );
+
+
+        // ==================================================
+        // RENDERIZAR PARTICIPANTES
+        // ==================================================
+
+        function atualizarParticipantes() {
+
+            listaParticipantes.innerHTML = "";
+
+
+            participantes.forEach(
+                (pessoa, indice) => {
+
+                    const li =
+                        document.createElement("li");
+
+
+                    li.textContent =
+                        pessoa + " ";
+
+
+                    const editar =
+                        document.createElement("button");
+
+                    editar.textContent =
+                        "Editar";
+
+
+                    editar.addEventListener(
+                        "click",
+                        () => {
+
+                            editarParticipante(
+                                indice
+                            );
+
+                        }
+                    );
+
+
+                    const excluir =
+                        document.createElement("button");
+
+                    excluir.textContent =
+                        "Excluir";
+
+
+                    excluir.addEventListener(
+                        "click",
+                        () => {
+
+                            excluirParticipante(
+                                indice
+                            );
+
+                        }
+                    );
+
+
+                    li.appendChild(editar);
+
+                    li.appendChild(excluir);
+
+
+                    listaParticipantes.appendChild(li);
+
+                }
+            );
+
+        }
+
+
+        // ==================================================
+        // EDITAR PARTICIPANTE
+        // ==================================================
+
+        function editarParticipante(indice) {
+
+            const novoNome =
+                prompt(
+                    "Novo nome:",
+                    participantes[indice]
+                );
+
+
+            if (
+                novoNome === null ||
+                novoNome.trim() === ""
+            ) {
+
+                return;
+
+            }
+
+
+            participantes[indice] =
+                novoNome.trim();
+
+
+            atualizarParticipantes();
+
+            atualizarRateio();
+
+        }
+
+
+        // ==================================================
+        // EXCLUIR PARTICIPANTE
+        // ==================================================
+
+        function excluirParticipante(indice) {
+
+            const confirmar =
+                confirm(
+                    "Deseja excluir este participante?"
+                );
+
+
+            if (!confirmar) {
+
+                return;
+
+            }
+
+
+            participantes.splice(
+                indice,
+                1
+            );
+
+
+            atualizarParticipantes();
+
+            atualizarRateio();
+
+        }
+
+
+        // ==================================================
+        // LIMPAR PARTICIPANTES
+        // ==================================================
+
+        limparParticipantes.addEventListener(
+            "click",
+            () => {
+
+                participantes = [];
+
+                atualizarParticipantes();
+
+                atualizarRateio();
+
+            }
+        );
+
+
+        // ==================================================
+        // RATEIO
+        // ==================================================
+
+        function atualizarRateio() {
+
+            rateio.innerHTML = "";
+
+
+            if (participantes.length === 0) {
+
+                const li =
+                    document.createElement("li");
+
+                li.textContent =
+                    "Nenhum participante cadastrado.";
+
+                rateio.appendChild(li);
+
+                return;
+
+            }
+
+
+            const total =
+                calcularTotal();
+
+
+            const valorIndividual =
+                total / participantes.length;
+
+
+            participantes.forEach(
+                pessoa => {
+
+                    const li =
+                        document.createElement("li");
+
+
+                    li.textContent =
+                        `${pessoa} ............. R$ ${formatarMoeda(
+                            valorIndividual
+                        )}`;
+
+
+                    rateio.appendChild(li);
+
+                }
+            );
+
+        }
+
+
+        // ==================================================
+        // LIMPAR CAMPOS
+        // ==================================================
 
         function limparCampos() {
 
@@ -652,10 +1063,13 @@
 
             observacao.value = "";
 
+            indiceEdicao = null;
+
+            salvar.textContent =
+                "Salvar conta";
+
         }
 
-
-        // Liga a função de limpeza ao botão.
 
         limpar.addEventListener(
             "click",
@@ -664,63 +1078,217 @@
 
 
         // ==================================================
-        // CÓPIA DA CHAVE PIX
+        // PIX
         // ==================================================
 
-        /*
-         * Copia a chave PIX para a área de transferência
-         * utilizando a API Clipboard do navegador.
-         */
+        copiarPix.addEventListener(
+            "click",
+            async () => {
 
-        copiarPix.addEventListener("click", () => {
+                if (pix.value.trim() === "") {
 
-            navigator.clipboard.writeText(
-                pix.value
-            );
+                    alert(
+                        "Nenhuma chave PIX cadastrada."
+                    );
+
+                    return;
+
+                }
 
 
-            alert("Chave PIX copiada.");
+                try {
 
-        });
+                    await navigator.clipboard.writeText(
+                        pix.value
+                    );
+
+
+                    alert(
+                        "Chave PIX copiada."
+                    );
+
+                }
+
+                catch (erro) {
+
+                    alert(
+                        "Não foi possível copiar a chave PIX."
+                    );
+
+                }
+
+            }
+        );
 
 
         // ==================================================
-        // IMPRESSÃO / GERAÇÃO DO PDF
+        // ATUALIZAÇÃO DO CABEÇALHO
         // ==================================================
 
-        /*
-         * O projeto utiliza a função de impressão do navegador
-         * para permitir que o usuário salve o conteúdo como PDF.
-         */
+        function atualizarCabecalho() {
 
-        pdf.addEventListener("click", () => {
-
-
-            /*
-             * Abre todos os elementos <details> antes da impressão
-             * para garantir que os detalhes das despesas apareçam
-             * no documento.
-             */
-
-            document
-                .querySelectorAll("details")
-                .forEach(d => {
-
-                    d.open = true;
-
-                });
+            tituloCasa.textContent =
+                casa.value.trim() ||
+                "Casa";
 
 
-            /*
-             * Abre a janela de impressão do navegador.
-             *
-             * O usuário pode selecionar "Salvar como PDF".
-             */
+            tituloMes.textContent =
+                mes.value.trim() ||
+                "Contas";
 
-            window.print();
+        }
 
-        });
 
+        casa.addEventListener(
+            "input",
+            atualizarCabecalho
+        );
+
+
+        mes.addEventListener(
+            "input",
+            atualizarCabecalho
+        );
+
+
+        // ==================================================
+        // DATA E HORA
+        // ==================================================
+
+        function obterDataHoraAtual() {
+
+            const agora =
+                new Date();
+
+
+            const data =
+                agora.toLocaleDateString(
+                    "pt-BR"
+                );
+
+
+            const hora =
+                agora.toLocaleTimeString(
+                    "pt-BR",
+                    {
+                        hour: "2-digit",
+                        minute: "2-digit"
+                    }
+                );
+
+
+            return `${data} às ${hora}`;
+
+        }
+
+
+        // ==================================================
+        // NOME DO ARQUIVO PDF
+        // ==================================================
+
+        function gerarNomeArquivo() {
+
+            const nomeCasa =
+                casa.value.trim() ||
+                "CASA";
+
+
+            const mesReferencia =
+                mes.value.trim() ||
+                "CONTAS";
+
+
+            return (
+                nomeCasa +
+                "_" +
+                mesReferencia +
+                ".pdf"
+            )
+                .replace(/\s+/g, "_")
+                .replace(/[^\wÀ-ÿ_-]/g, "");
+
+        }
+
+
+        // ==================================================
+        // PDF
+        // ==================================================
+
+        pdf.addEventListener(
+            "click",
+            () => {
+
+                atualizarCabecalho();
+
+
+                const dataAtual =
+                    obterDataHoraAtual();
+
+
+                dataGeracao.textContent =
+                    `Gerado em: ${dataAtual}`;
+
+
+                const nomeArquivo =
+                    gerarNomeArquivo();
+
+
+                estadoPdf.textContent =
+                    `Preparando ${nomeArquivo}...`;
+
+
+                document
+                    .querySelectorAll("details")
+                    .forEach(
+                        detalhe => {
+
+                            detalhe.open = true;
+
+                        }
+                    );
+
+
+                setTimeout(
+                    () => {
+
+                        estadoPdf.textContent =
+                            "✓ PDF pronto";
+
+
+                        window.print();
+
+                    },
+                    300
+                );
+
+            }
+        );
+
+
+        // ==================================================
+        // ATUALIZAÇÃO GERAL DA INTERFACE
+        // ==================================================
+
+        function atualizarInterface() {
+
+            atualizarCabecalho();
+
+            atualizarDespesas();
+
+            atualizarTotal();
+
+            atualizarParticipantes();
+
+            atualizarRateio();
+
+        }
+
+
+        // ==================================================
+        // INICIALIZAÇÃO
+        // ==================================================
+
+        atualizarInterface();
 
     </script>
 
